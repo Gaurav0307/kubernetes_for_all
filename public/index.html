@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="description" content="Learn Kubernetes from Beginner to Advanced completely offline with plain-English analogies, annotated YAML, interactive kubectl sandbox, YAML linter, traffic visualizer, quizzes, and capstone projects.">
+  <meta name="theme-color" content="#0b1120">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="K8s for All">
+  <title>Kubernetes for All — Zero to Production Offline Guide</title>
+  <link rel="icon" type="image/svg+xml" href="/icon.svg?v=1.2.4">
+  <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png?v=1.2.4">
+  <link rel="manifest" href="/manifest.json?v=1.2.4">
+  <script src="/js/theme-init.js?v=1.2.4"></script>
+  <link rel="stylesheet" href="/styles.css?v=1.2.4">
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to main content</a>
+
+  <!-- Top Navigation (Sticky on Desktop & Mobile Header) -->
+  <header class="site-header" id="site-header">
+    <div class="header-inner">
+      <a class="brand" href="/" data-link>
+        <img src="/icon.svg?v=1.2.4" alt="" width="34" height="34" class="brand-icon">
+        <span class="brand-text">
+          <strong>Kubernetes</strong>
+          <span>for All</span>
+        </span>
+      </a>
+
+      <nav class="desktop-nav" aria-label="Primary navigation">
+        <a href="/learn" data-link data-nav="learn">Learn</a>
+        <a href="/sandbox" data-link data-nav="sandbox">Sandbox</a>
+        <a href="/builder" data-link data-nav="builder">Studio</a>
+        <a href="/projects" data-link data-nav="projects">Projects</a>
+        <a href="/glossary" data-link data-nav="glossary">Glossary</a>
+        <a href="/cheatsheet" data-link data-nav="cheatsheet">Cheat Sheet</a>
+        <a href="/quiz" data-link data-nav="quiz">Quiz</a>
+      </nav>
+
+      <div class="header-actions">
+        <button type="button" class="icon-btn search-trigger" id="open-search-btn" aria-label="Search (Ctrl+K)" title="Search (Ctrl+K)">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+          <span class="search-label">Search</span>
+          <kbd class="kbd-hint">Ctrl+K</kbd>
+        </button>
+
+        <button type="button" class="icon-btn install-trigger" id="install-pwa-btn" aria-label="Install app" title="Install offline app">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+          <span class="install-label">Install</span>
+        </button>
+
+        <button type="button" class="icon-btn" id="theme-toggle-btn" aria-label="Toggle light or dark theme" title="Toggle theme">
+          <svg class="icon-sun" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+          <svg class="icon-moon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+        </button>
+
+        <a href="/profile" data-link class="xp-pill" id="header-xp-pill" aria-label="Your progress and profile" title="Progress & Certificate">
+          <span class="xp-dot" aria-hidden="true"></span>
+          <span id="header-xp-value">0 XP</span>
+        </a>
+
+        <button type="button" class="icon-btn mobile-menu-trigger" id="mobile-menu-btn" aria-label="Open full navigation menu" aria-expanded="false" aria-controls="mobile-menu-modal" title="Menu">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <div id="reading-progress" class="reading-progress" aria-hidden="true"></div>
+  <!-- Main Dynamic App Root -->
+  <main id="main-content" class="app-main" tabindex="-1">
+    <div class="loading-state">
+      <div class="spinner" aria-hidden="true"></div>
+      <p>Loading Kubernetes for All…</p>
+    </div>
+  </main>
+
+  <!-- Site Footer -->
+  <footer class="site-footer no-print" id="site-footer">
+    <div class="footer-inner">
+      <div class="footer-grid">
+        <div class="footer-brand-col">
+          <a class="brand" href="/" data-link>
+            <img src="/icon.svg?v=1.2.4" alt="" width="34" height="34" class="brand-icon">
+            <span class="brand-text">
+              <strong>Kubernetes</strong>
+              <span>for All</span>
+            </span>
+          </a>
+          <p class="footer-tagline">Learn Kubernetes from your first Pod to hardened production GitOps clusters — plain English, zero jargon, and 100% offline-ready.</p>
+          <div class="footer-status">
+            <span class="xp-dot" aria-hidden="true"></span>
+            <span>Zero external deps · Works offline</span>
+          </div>
+        </div>
+
+        <div class="footer-col">
+          <h3>Learn</h3>
+          <ul>
+            <li><a href="/learn?track=beginner" data-link>Beginner Track (12)</a></li>
+            <li><a href="/learn?track=intermediate" data-link>Intermediate Track (12)</a></li>
+            <li><a href="/learn?track=advanced" data-link>Advanced Track (12)</a></li>
+            <li><a href="/learn?cert=CKA" data-link>CKA Exam Path</a></li>
+            <li><a href="/learn?cert=CKAD" data-link>CKAD Exam Path</a></li>
+            <li><a href="/learn?cert=CKS" data-link>CKS Exam Path</a></li>
+          </ul>
+        </div>
+
+        <div class="footer-col">
+          <h3>Practice Tools</h3>
+          <ul>
+            <li><a href="/sandbox" data-link>kubectl Sandbox</a></li>
+            <li><a href="/builder?tab=generator" data-link>YAML Generator</a></li>
+            <li><a href="/builder?tab=linter" data-link>YAML Linter</a></li>
+            <li><a href="/builder?tab=challenges" data-link>Fix the YAML Puzzles</a></li>
+            <li><a href="/builder?tab=calc" data-link>QoS &amp; HPA Simulator</a></li>
+            <li><a href="/builder?tab=visualizer" data-link>Traffic Visualizer</a></li>
+          </ul>
+        </div>
+
+        <div class="footer-col">
+          <h3>Resources</h3>
+          <ul>
+            <li><a href="/projects" data-link>Capstone Projects (3)</a></li>
+            <li><a href="/glossary" data-link>Plain-English Glossary (66)</a></li>
+            <li><a href="/cheatsheet" data-link>kubectl Cheat Sheet (78)</a></li>
+            <li><a href="/quiz" data-link>Quizzes &amp; Mock Exam (48)</a></li>
+            <li><a href="/profile" data-link>Progress &amp; Certificate</a></li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="footer-bottom">
+        <div class="footer-copy">
+          <span>© 2026 Kubernetes for All</span>
+          <span class="footer-sep" aria-hidden="true">·</span>
+          <span class="footer-ver">v1.2.4</span>
+          <span class="footer-sep" aria-hidden="true">·</span>
+          <span>MIT License</span>
+        </div>
+        <div class="footer-bottom-actions">
+          <button type="button" class="btn-ghost btn-sm" id="footer-theme-btn">Toggle Theme</button>
+          <button type="button" class="btn-ghost btn-sm" id="back-to-top-btn">Back to top ↑</button>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Bottom Navigation (Mobile / Tablet < 1024px) -->
+  <nav class="bottom-nav" aria-label="Mobile navigation">
+    <a href="/" data-link data-bnav="home">
+      <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+      <span>Home</span>
+    </a>
+    <a href="/learn" data-link data-bnav="learn">
+      <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
+      <span>Learn</span>
+    </a>
+    <a href="/sandbox" data-link data-bnav="sandbox">
+      <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="4 17 10 11 4 5"/><line x1="12" y1="19" x2="20" y2="19"/></svg>
+      <span>Sandbox</span>
+    </a>
+    <a href="/builder" data-link data-bnav="builder">
+      <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2 2 7l10 5 10-5-10-5Z"/><path d="m2 17 10 5 10-5"/><path d="m2 12 10 5 10-5"/></svg>
+      <span>Studio</span>
+    </a>
+    <a href="/profile" data-link data-bnav="profile">
+      <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="5"/><path d="M20 21a8 8 0 0 0-16 0"/></svg>
+      <span>Profile</span>
+    </a>
+  </nav>
+
+  <!-- Mobile Full Navigation Drawer (< 1024px) -->
+  <div class="drawer-backdrop" id="mobile-menu-modal" hidden role="dialog" aria-modal="true" aria-labelledby="mobile-menu-title">
+    <div class="drawer-panel">
+      <div class="drawer-header">
+        <div class="brand">
+          <img src="/icon.svg?v=1.2.4" alt="" width="30" height="30" class="brand-icon">
+          <strong id="mobile-menu-title">All Menus</strong>
+        </div>
+        <button type="button" class="icon-btn" id="close-mobile-menu" aria-label="Close navigation menu">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+
+      <div class="drawer-scroll">
+        <div class="drawer-group-label">Main Sections</div>
+        <nav class="drawer-nav" aria-label="All pages">
+          <a href="/" data-link data-close-menu data-dnav="home">
+            <span class="drawer-ico" aria-hidden="true">🏠</span><span>Home</span>
+          </a>
+          <a href="/learn" data-link data-close-menu data-dnav="learn">
+            <span class="drawer-ico" aria-hidden="true">📘</span><span>Learn Curriculum</span><small>36</small>
+          </a>
+          <a href="/sandbox" data-link data-close-menu data-dnav="sandbox">
+            <span class="drawer-ico" aria-hidden="true">⌨️</span><span>kubectl Sandbox</span>
+          </a>
+          <a href="/builder" data-link data-close-menu data-dnav="builder">
+            <span class="drawer-ico" aria-hidden="true">🛠️</span><span>YAML Studio</span>
+          </a>
+          <a href="/projects" data-link data-close-menu data-dnav="projects">
+            <span class="drawer-ico" aria-hidden="true">🚀</span><span>Capstone Projects</span><small>3</small>
+          </a>
+          <a href="/glossary" data-link data-close-menu data-dnav="glossary">
+            <span class="drawer-ico" aria-hidden="true">📖</span><span>Plain-English Glossary</span><small>66</small>
+          </a>
+          <a href="/cheatsheet" data-link data-close-menu data-dnav="cheatsheet">
+            <span class="drawer-ico" aria-hidden="true">⚡</span><span>kubectl Cheat Sheet</span><small>78</small>
+          </a>
+          <a href="/quiz" data-link data-close-menu data-dnav="quiz">
+            <span class="drawer-ico" aria-hidden="true">🎯</span><span>Quizzes &amp; Mock Exam</span><small>48</small>
+          </a>
+          <a href="/profile" data-link data-close-menu data-dnav="profile">
+            <span class="drawer-ico" aria-hidden="true">🏆</span><span>Progress &amp; Certificate</span>
+          </a>
+        </nav>
+
+        <div class="drawer-group-label">Tracks &amp; Exam Prep</div>
+        <div class="drawer-chips">
+          <a href="/learn?track=beginner" data-link data-close-menu>Beginner</a>
+          <a href="/learn?track=intermediate" data-link data-close-menu>Intermediate</a>
+          <a href="/learn?track=advanced" data-link data-close-menu>Advanced</a>
+          <a href="/learn?cert=CKA" data-link data-close-menu>CKA</a>
+          <a href="/learn?cert=CKAD" data-link data-close-menu>CKAD</a>
+          <a href="/learn?cert=CKS" data-link data-close-menu>CKS</a>
+        </div>
+
+        <div class="drawer-group-label">Studio Quick Jump</div>
+        <div class="drawer-chips">
+          <a href="/builder?tab=generator" data-link data-close-menu>Generator</a>
+          <a href="/builder?tab=linter" data-link data-close-menu>YAML Linter</a>
+          <a href="/builder?tab=challenges" data-link data-close-menu>Fix YAML</a>
+          <a href="/builder?tab=calc" data-link data-close-menu>QoS &amp; HPA</a>
+          <a href="/builder?tab=visualizer" data-link data-close-menu>Traffic Flow</a>
+          <a href="/builder?tab=composer" data-link data-close-menu>Composer</a>
+        </div>
+
+        <div class="drawer-install-wrap">
+          <button type="button" class="btn btn-primary" id="drawer-install-btn" style="width:100%;">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+            <span>Install Offline App</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Global Search Modal (Ctrl+K / Cmd+K) -->
+  <div class="modal-backdrop" id="search-modal" hidden role="dialog" aria-modal="true" aria-labelledby="search-modal-title">
+    <div class="modal-card search-modal-card">
+      <div class="search-modal-header">
+        <label id="search-modal-title" for="global-search-input" class="sr-only">Search lessons, YAML, glossary, commands, and projects</label>
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+        <input id="global-search-input" type="search" placeholder="Search pods, ingress, RBAC, kubectl logs, HPA…" autocomplete="off" spellcheck="false">
+        <button type="button" class="btn-ghost btn-sm" id="close-search-btn" aria-label="Close search">Esc</button>
+      </div>
+      <div class="search-quick-links">
+        <a href="/learn?track=beginner" data-link data-close-search>Beginner Track</a>
+        <a href="/builder?tab=linter" data-link data-close-search>YAML Linter</a>
+        <a href="/builder?tab=visualizer" data-link data-close-search>Traffic Visualizer</a>
+        <a href="/glossary" data-link data-close-search>Glossary</a>
+        <a href="/cheatsheet" data-link data-close-search>Cheat Sheet</a>
+        <a href="/quiz" data-link data-close-search>Mock Exam</a>
+      </div>
+      <div id="global-search-results" class="search-results" aria-live="polite"></div>
+    </div>
+  </div>
+
+  <!-- PWA Install Guide Modal (iOS / Desktop Fallback) -->
+  <div class="modal-backdrop" id="ios-install-modal" hidden role="dialog" aria-modal="true" aria-labelledby="ios-modal-title">
+    <div class="modal-card">
+      <div style="display:flex;align-items:center;gap:12px;margin-bottom:10px;">
+        <img src="/icon.svg?v=1.2.4" alt="" width="44" height="44" style="border-radius:12px;">
+        <div>
+          <h2 id="ios-modal-title" style="margin:0;">Install Kubernetes for All</h2>
+          <small style="color:var(--text-muted);">100% offline access · Works like a native app</small>
+        </div>
+      </div>
+      <div id="install-guide-body">
+        <p style="font-size:0.9rem;color:var(--text-muted);margin-bottom:10px;">Use your browser's quick install option:</p>
+        <div class="install-guide-grid">
+          <div class="install-guide-card">
+            <strong>Chrome / Edge (Desktop &amp; Android)</strong>
+            <ol>
+              <li>Click the <strong>Install</strong> icon in the address bar (or open the <strong>⋮</strong> menu).</li>
+              <li>Select <strong>Install Kubernetes for All</strong> (or <strong>Add to Home screen</strong>).</li>
+            </ol>
+          </div>
+          <div class="install-guide-card">
+            <strong>Safari (iPhone, iPad &amp; Mac)</strong>
+            <ol>
+              <li>Tap the <strong>Share</strong> button in Safari's toolbar.</li>
+              <li>Choose <strong>Add to Home Screen</strong> (iOS) or <strong>Add to Dock</strong> (Mac).</li>
+            </ol>
+          </div>
+        </div>
+      </div>
+      <div style="display:flex;justify-content:flex-end;margin-top:16px;">
+        <button type="button" class="btn btn-primary" id="close-ios-modal">Got it</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast & SW Update Banner -->
+  <div id="toast-container" class="toast-container" aria-live="polite" aria-atomic="true"></div>
+  <div id="sw-update-toast" class="update-banner" hidden role="status">
+    <span>A fresh version of Kubernetes for All is ready.</span>
+    <button type="button" class="btn btn-primary btn-sm" id="sw-reload-btn">Reload</button>
+  </div>
+
+  <script src="/js/core.js?v=1.2.4"></script>
+  <script src="/js/diagrams.js?v=1.2.4"></script>
+  <script src="/js/simulator.js?v=1.2.4"></script>
+  <script src="/js/tools.js?v=1.2.4"></script>
+  <script src="/js/app.js?v=1.2.4"></script>
+</body>
+</html>

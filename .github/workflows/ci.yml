@@ -1,0 +1,43 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    name: Syntax, Tests & Container Validation
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Syntax check all JS files
+        run: npm run check
+
+      - name: Run automated test suite
+        run: npm test
+
+      - name: Verify PWA PNG icons exist
+        run: |
+          test -f public/icons/icon-192.png
+          test -f public/icons/icon-512.png
+          test -f public/icons/maskable-512.png
+          test -f public/icons/apple-touch-icon.png
+
+      - name: Validate Docker Compose configuration
+        run: docker compose config --quiet
+
+      - name: Build hardened Docker image
+        run: docker build -t kubernetes-for-all:ci .

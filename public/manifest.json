@@ -1,0 +1,68 @@
+{
+  "name": "Kubernetes for All",
+  "short_name": "K8s for All",
+  "description": "Learn Kubernetes from Beginner to Advanced completely offline with interactive labs, YAML studio, linter, traffic visualizer, quizzes, and capstone projects.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#0b1120",
+  "theme_color": "#326ce5",
+  "categories": ["education", "developer tools", "productivity"],
+  "icons": [
+    {
+      "src": "/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    },
+    {
+      "src": "/icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icons/maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Curriculum",
+      "short_name": "Learn",
+      "description": "Browse all 36 Kubernetes lessons across 3 tracks",
+      "url": "/learn",
+      "icons": [{ "src": "/icons/icon-192.png", "sizes": "192x192" }]
+    },
+    {
+      "name": "kubectl Sandbox",
+      "short_name": "Sandbox",
+      "description": "Practice kubectl commands and XP labs offline",
+      "url": "/sandbox",
+      "icons": [{ "src": "/icons/icon-192.png", "sizes": "192x192" }]
+    },
+    {
+      "name": "YAML Studio & Linter",
+      "short_name": "Studio",
+      "description": "Generate, lint, visualize, and compose Kubernetes YAML",
+      "url": "/builder",
+      "icons": [{ "src": "/icons/icon-192.png", "sizes": "192x192" }]
+    },
+    {
+      "name": "Cheat Sheet",
+      "short_name": "Cheat Sheet",
+      "description": "Search 60+ copy-ready kubectl commands",
+      "url": "/cheatsheet",
+      "icons": [{ "src": "/icons/icon-192.png", "sizes": "192x192" }]
+    }
+  ]
+}

@@ -1,0 +1,14 @@
+node_modules
+.git
+.github
+assets
+tests
+scripts
+README.md
+compose.yaml
+Dockerfile
+.dockerignore
+*.log
+.DS_Store
+.env
+.env.*
