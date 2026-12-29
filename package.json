@@ -1,6 +1,6 @@
 {
   "name": "kubernetes-for-all",
-  "version": "1.2.4",
+  "version": "1.2.5",
   "description": "Offline-first Progressive Web App to learn Kubernetes from Beginner to Advanced with zero external dependencies.",
   "main": "server.js",
   "engines": {

@@ -13,8 +13,6 @@
   const searchInput = document.getElementById('global-search-input');
   const searchResultsEl = document.getElementById('global-search-results');
   const iosModal = document.getElementById('ios-install-modal');
-  const mobileMenuModal = document.getElementById('mobile-menu-modal');
-  const mobileMenuBtn = document.getElementById('mobile-menu-btn');
 
   const cache = {
     curriculum: null,
@@ -75,8 +73,8 @@
     document.querySelectorAll('.bottom-nav a').forEach((a) => {
       a.classList.toggle('active', a.dataset.bnav === routeKey);
     });
-    document.querySelectorAll('.drawer-nav a').forEach((a) => {
-      a.classList.toggle('active', a.dataset.dnav === routeKey);
+    document.querySelectorAll('.more-footer-link').forEach((a) => {
+      a.classList.toggle('active', a.dataset.fnav === routeKey);
     });
   }
 
@@ -1903,18 +1901,9 @@ spec:
     runLocalSearch(searchInput.value);
   }
 
-  function openMobileMenu() {
-    mobileMenuModal.hidden = false;
-    mobileMenuBtn.setAttribute('aria-expanded', 'true');
-    document.body.classList.add('modal-open');
-    document.getElementById('close-mobile-menu').focus();
-  }
-
   function closeAllModals() {
     searchModal.hidden = true;
     iosModal.hidden = true;
-    mobileMenuModal.hidden = true;
-    mobileMenuBtn.setAttribute('aria-expanded', 'false');
     document.body.classList.remove('modal-open');
   }
 
@@ -2014,7 +2003,7 @@ spec:
     if (!link) return;
     if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || link.target === '_blank') return;
     e.preventDefault();
-    if (link.hasAttribute('data-close-search') || link.hasAttribute('data-close-menu')) closeAllModals();
+    if (link.hasAttribute('data-close-search')) closeAllModals();
     const href = link.getAttribute('href');
     if (href && href.startsWith('/')) navigate(href);
   });
@@ -2022,18 +2011,9 @@ spec:
   window.addEventListener('popstate', () => { clearQuizTimer(); renderRoute(); });
 
   document.getElementById('theme-toggle-btn').addEventListener('click', toggleTheme);
-  const footerThemeBtn = document.getElementById('footer-theme-btn');
-  if (footerThemeBtn) footerThemeBtn.addEventListener('click', toggleTheme);
-  const backToTopBtn = document.getElementById('back-to-top-btn');
-  if (backToTopBtn) backToTopBtn.addEventListener('click', () => window.scrollTo({ top: 0, behavior: 'smooth' }));
   document.getElementById('open-search-btn').addEventListener('click', openSearch);
   document.getElementById('close-search-btn').addEventListener('click', closeAllModals);
   document.getElementById('close-ios-modal').addEventListener('click', closeAllModals);
-  mobileMenuBtn.addEventListener('click', () => {
-    if (mobileMenuModal.hidden) openMobileMenu(); else closeAllModals();
-  });
-  document.getElementById('close-mobile-menu').addEventListener('click', closeAllModals);
-  mobileMenuModal.addEventListener('click', (e) => { if (e.target === mobileMenuModal) closeAllModals(); });
 
   searchModal.addEventListener('click', (e) => { if (e.target === searchModal) closeAllModals(); });
   iosModal.addEventListener('click', (e) => { if (e.target === iosModal) closeAllModals(); });
@@ -2047,7 +2027,7 @@ spec:
       if (searchModal.hidden) openSearch(); else closeAllModals();
     } else if (e.key === 'Escape') {
       closeAllModals();
-    } else if (!typing && !e.ctrlKey && !e.metaKey && !e.altKey && activeLessonNav && searchModal.hidden && mobileMenuModal.hidden) {
+    } else if (!typing && !e.ctrlKey && !e.metaKey && !e.altKey && activeLessonNav && searchModal.hidden) {
       if (e.key === 'j' && activeLessonNav.next) navigate(activeLessonNav.next);
       else if (e.key === 'k' && activeLessonNav.prev) navigate(activeLessonNav.prev);
     }
@@ -2066,7 +2046,6 @@ spec:
 
   // PWA install prompt + universal fallback guide (always visible when not installed)
   const installBtn = document.getElementById('install-pwa-btn');
-  const drawerInstallBtn = document.getElementById('drawer-install-btn');
 
   function isStandaloneApp() {
     return (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || Boolean(navigator.standalone);
@@ -2075,7 +2054,6 @@ spec:
   function syncInstallButtons() {
     const installed = isStandaloneApp();
     if (installBtn) installBtn.hidden = installed;
-    if (drawerInstallBtn) drawerInstallBtn.hidden = installed;
   }
 
   async function triggerPwaInstall() {
@@ -2106,12 +2084,10 @@ spec:
   window.addEventListener('appinstalled', () => {
     deferredInstallPrompt = null;
     if (installBtn) installBtn.hidden = true;
-    if (drawerInstallBtn) drawerInstallBtn.hidden = true;
     showToast('Kubernetes for All installed!', 'success');
   });
 
   if (installBtn) installBtn.addEventListener('click', triggerPwaInstall);
-  if (drawerInstallBtn) drawerInstallBtn.addEventListener('click', triggerPwaInstall);
 
   // Register Service Worker & show update toast
   if ('serviceWorker' in navigator) {

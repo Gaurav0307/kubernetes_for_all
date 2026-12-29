@@ -3,7 +3,7 @@
 </p>
 
 <p align="center">
-  <img alt="Version 1.2.4" src="https://img.shields.io/badge/version-1.2.4-0ea5e9?style=for-the-badge">
+  <img alt="Version 1.2.5" src="https://img.shields.io/badge/version-1.2.5-0ea5e9?style=for-the-badge">
   <img alt="36 Lessons" src="https://img.shields.io/badge/lessons-36_(3_tracks)-326ce5?style=for-the-badge">
   <img alt="Zero Runtime Dependencies" src="https://img.shields.io/badge/dependencies-0_runtime-10b981?style=for-the-badge">
   <img alt="Offline First PWA" src="https://img.shields.io/badge/PWA-100%25_Offline-326ce5?style=for-the-badge">
@@ -26,7 +26,7 @@
 | **Plain-English First** | Warm everyday analogies before showing a single line of YAML | **Line-by-Line Breakdown** | Every code block explains each flag, key, and directive right underneath |
 | **100% Offline PWA** | Pre-caches static shell + all `/api/*` data — zero CDNs or external fonts | **Zero Runtime Deps** | Powered strictly by Node.js built-ins (`http`, `fs`, `path`, `zlib`, `crypto`) |
 | **Interactive Sandbox** | Simulated `kubectl` terminal, real `apply` bridge, 6 XP labs & 3 debug scenarios | **Hardened Container** | Minimal Alpine, non-root `node` user, read-only FS, `cap_drop: [ALL]` |
-| **Visual Mental Models** | 6 inline offline SVG diagrams + interactive request traffic flow visualizer | **Mobile-First & Installable** | Bottom nav, full slide-over drawer (`<1024px`), site footer & one-click Install button |
+| **Visual Mental Models** | 6 inline offline SVG diagrams + interactive request traffic flow visualizer | **Mobile-First & Installable** | Bottom nav + compact missing-items footer (`<1024px`) & one-click Install button |
 
 ---
 
@@ -145,11 +145,11 @@ Every single one of the **36 lessons** includes:
 | `A−` / `A+` | Lesson reader | Adjust reading font scale (persisted in `localStorage`) |
 | `Ctrl+Enter` / `⌘Enter` | YAML Linter | Run rules-based security & reliability audit immediately |
 | `Tab` / `↑` / `↓` | `kubectl` Sandbox | Autocomplete commands & navigate terminal history (`&&` chaining supported) |
-| `Escape` | Modals / Drawer | Close Global Search, Install Guide modal, or Mobile Menu drawer |
+| `Escape` | Modals | Close Global Search or Install Guide modal |
 
-- **Responsive Navigation**: 7-link sticky top nav on desktop (`>= 1024px`), 5-item thumb-friendly bottom nav + full slide-over **Mobile Menu Drawer** (`< 1024px`) giving 1-tap access to every section, track, exam filter, and Studio tab even on `320px` screens.
-- **PWA Installation**: Always-visible **Install** button (header, mobile drawer & `/profile`) triggering native `beforeinstallprompt` where supported or a cross-browser **Install Guide** modal (Chrome/Edge & Safari iOS/macOS), hiding automatically once installed in `standalone` mode.
-- **Reading Progress & Footer**: Live gradient reading-progress bar on lesson pages, a **Continue Where You Left Off** hero CTA on `/`, and a responsive 4-column **Site Footer** with `Toggle Theme` and smooth `Back to top ↑` actions (hidden in `@media print`).
+- **Responsive Navigation**: 7-link sticky top nav on desktop (`>= 1024px`). Below `1024px`, the fixed 5-item bottom nav (`Home`, `Learn`, `Sandbox`, `Studio`, `Profile`) pairs with a compact mobile/tablet footer displaying the 4 remaining menu items (`Projects`, `Glossary`, `Cheat Sheet`, `Quiz`).
+- **PWA Installation**: Always-visible **Install** button (header on `>360px` & `/profile`) triggering native `beforeinstallprompt` where supported or a cross-browser **Install Guide** modal (Chrome/Edge & Safari iOS/macOS), hiding automatically once installed in `standalone` mode.
+- **Reading Progress & CTA**: Live gradient reading-progress bar on lesson pages and a **Continue Where You Left Off** hero CTA on `/`.
 
 ---
 
@@ -218,7 +218,7 @@ flowchart LR
 
 - **HTTP Security Headers**: Strict `Content-Security-Policy` (`script-src 'self'` with zero inline scripts via `theme-init.js`), `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`, `Referrer-Policy: strict-origin-when-cross-origin`, `Permissions-Policy`, and `Cross-Origin-Opener-Policy: same-origin`.
 - **Path-Traversal Protection**: Raw `req.url` checked before `new URL()` normalization — blocks `..`, `%2e%2e`, backslashes, and null bytes with `403 Forbidden`.
-- **Compression & Caching**: **Brotli (`br`)** with **gzip** fallback, ETags (`304 Not Modified`), `immutable` caching for versioned `?v=1.2.4` assets, `no-cache` + `Service-Worker-Allowed: /` for `sw.js`, and unified version sync across `package.json`, `server.js`, `sw.js`, and `index.html`.
+- **Compression & Caching**: **Brotli (`br`)** with **gzip** fallback, ETags (`304 Not Modified`), `immutable` caching for versioned `?v=1.2.5` assets, `no-cache` + `Service-Worker-Allowed: /` for `sw.js`, and unified version sync across `package.json`, `server.js`, `sw.js`, and `index.html`.
 - **Hardened Docker & Compose**: Minimal `node:22-alpine`, non-root `node` user, shell-form `HEALTHCHECK`, exec-form `CMD`, `init: true`, `read_only: true`, `tmpfs: [/tmp]`, `cap_drop: [ALL]`, `no-new-privileges:true`, log rotation (`10m × 3`), memory limit (`256M`), and CPU limit (`0.50`).
 - **CI Pipeline** (`.github/workflows/ci.yml`): Runs `npm run check`, `npm test`, verifies all generated PWA PNG icons, validates `docker compose config --quiet`, and builds the hardened Docker image.
 
@@ -340,7 +340,7 @@ Released under the **MIT License**.
   <img alt="Built Offline First" src="https://img.shields.io/badge/Offline--First-100%25-10b981?style=flat-square">
   <img alt="Zero External Deps" src="https://img.shields.io/badge/External_Deps-0-326ce5?style=flat-square">
   <img alt="CKA CKAD CKS" src="https://img.shields.io/badge/Exam_Prep-CKA_%7C_CKAD_%7C_CKS-8b5cf6?style=flat-square">
-  <img alt="Version 1.2.4" src="https://img.shields.io/badge/Version-v1.2.4-0ea5e9?style=flat-square">
+  <img alt="Version 1.2.5" src="https://img.shields.io/badge/Version-v1.2.5-0ea5e9?style=flat-square">
 </p>
 
 <p>

@@ -1,7 +1,7 @@
 'use strict';
 
-const CACHE_VERSION = 'k8s4all-v1.2.4';
-const ASSET_VER = '?v=1.2.4';
+const CACHE_VERSION = 'k8s4all-v1.2.5';
+const ASSET_VER = '?v=1.2.5';
 
 const STATIC_ASSETS = [
   '/',
