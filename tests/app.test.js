@@ -339,7 +339,38 @@ test('Upgrades: applyYAML, YAML challenges, QoS/HPA sim, heredoc, diagrams & cer
   assert.ok(glossary.length >= 65);
   assert.ok(cheatsheet.length >= 75);
   assert.ok(quizzes.length >= 45);
-  assert.ok(Object.keys(Diagrams).length >= 6);
+  assert.ok(Object.keys(Diagrams).length >= 10);
+
+  // New v1.3.0 Sandbox drills: jsonpath, custom-columns, taint/untaint, netpol delete
+  const sim3 = Sim.createInitialState();
+  const jp = Sim.runCommand(sim3, 'kubectl get pods -o jsonpath="{.items[*].status.podIP}"');
+  assert.match(jp.results[0].output, /10\.244\./);
+  assert.ok(jp.newlyCompletedLabs.some((l) => l.id === 'lab-7'));
+  // Regression: running commands on clean default cluster must NOT auto-complete unloaded debug scenarios
+  assert.equal(jp.newlyCompletedDebug.length, 0);
+
+  const cc = Sim.runCommand(sim3, 'kubectl get pods -o custom-columns=NAME:.metadata.name,IP:.status.podIP,NODE:.spec.nodeName');
+  assert.match(cc.results[0].output, /NAME\s+IP\s+NODE/);
+  assert.ok(cc.newlyCompletedLabs.some((l) => l.id === 'lab-8'));
+
+  assert.equal(Sim.DEBUG_SCENARIOS.length, 6);
+  const taintDbg = Sim.DEBUG_SCENARIOS.find((d) => d.id === 'dbg-pending-taint');
+  taintDbg.setup(sim3);
+  assert.equal(taintDbg.check(sim3), false);
+  Sim.runCommand(sim3, 'kubectl taint nodes worker-2 gpu=true:NoSchedule-');
+  assert.equal(taintDbg.check(sim3), true);
+
+  const npDbg = Sim.DEBUG_SCENARIOS.find((d) => d.id === 'dbg-netpol-dns');
+  npDbg.setup(sim3);
+  assert.equal(npDbg.check(sim3), false);
+  Sim.runCommand(sim3, 'kubectl delete netpol deny-egress');
+  assert.equal(npDbg.check(sim3), true);
+
+  const tpDbg = Sim.DEBUG_SCENARIOS.find((d) => d.id === 'dbg-targetport');
+  tpDbg.setup(sim3);
+  assert.equal(tpDbg.check(sim3), false);
+  Sim.runCommand(sim3, 'kubectl expose deploy/checkout --port=80 --target-port=8080 --name=checkout-svc');
+  assert.equal(tpDbg.check(sim3), true);
 
   // Cert filter API endpoints
   const cksQuiz = await request('/api/quizzes?cert=CKS');

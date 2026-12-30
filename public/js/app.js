@@ -576,7 +576,7 @@
         <div class="section-header">
           <div>
             <h1>Interactive <code>kubectl</code> Sandbox</h1>
-            <p class="page-subtitle">Safe simulated cluster with Tab autocomplete, history (<code>↑</code>/<code>↓</code>), <code>&amp;&amp;</code> chaining, 6 XP labs &amp; 3 debug scenarios.</p>
+            <p class="page-subtitle">Safe simulated cluster with Tab autocomplete, history (<code>↑</code>/<code>↓</code>), <code>&amp;&amp;</code> chaining, ${Sim.GUIDED_LABS.length} XP labs &amp; ${Sim.DEBUG_SCENARIOS.length} CKA/CKAD/CKS debug scenarios.</p>
           </div>
           <button type="button" class="btn btn-danger btn-sm" id="sandbox-reset-btn">Reset Cluster</button>
         </div>
@@ -608,8 +608,8 @@
 
           <div class="card">
             <div class="pill-tabs" style="margin-bottom:14px;">
-              <button type="button" class="pill-tab ${activeSideTab === 'labs' ? 'active' : ''}" data-stab="labs">XP Labs (${st.completedLabs.length}/6)</button>
-              <button type="button" class="pill-tab ${activeSideTab === 'debug' ? 'active' : ''}" data-stab="debug">Debug (${st.completedDebug.length}/3)</button>
+              <button type="button" class="pill-tab ${activeSideTab === 'labs' ? 'active' : ''}" data-stab="labs">XP Labs (${st.completedLabs.length}/${Sim.GUIDED_LABS.length})</button>
+              <button type="button" class="pill-tab ${activeSideTab === 'debug' ? 'active' : ''}" data-stab="debug">Debug (${st.completedDebug.filter((id) => Sim.DEBUG_SCENARIOS.some((s) => s.id === id)).length}/${Sim.DEBUG_SCENARIOS.length})</button>
               <button type="button" class="pill-tab ${activeSideTab === 'state' ? 'active' : ''}" data-stab="state">Inspector</button>
             </div>
             <div id="sandbox-side-body"></div>
@@ -1270,6 +1270,28 @@ spec:
           <p class="page-subtitle">Build real workloads from your first NGINX Deployment to a hardened production VPS blueprint.</p>
         </div>
       </div>
+
+      <section class="card" style="margin-bottom:20px;">
+        <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px;">
+          <h3 style="margin:0;">Run These on a Real Local Cluster (Free)</h3>
+          <span class="badge badge-info">Simulator → Live K8s Bridge</span>
+        </div>
+        <p style="font-size:0.88rem;color:var(--text-muted);margin-bottom:12px;">Ready to build real muscle memory beyond the browser sandbox? Spin up a disposable cluster in under 60 seconds with any of these tools:</p>
+        <div class="track-grid">
+          <div>
+            <strong style="font-size:0.86rem;">kind (Kubernetes in Docker)</strong>
+            ${renderCodeBlock('kind create cluster --name k8s4all\n# Tear down when done:\nkind delete cluster --name k8s4all', 'bash', 'kind')}
+          </div>
+          <div>
+            <strong style="font-size:0.86rem;">k3d (Ultra-light k3s)</strong>
+            ${renderCodeBlock('k3d cluster create k8s4all --agents 2\n# Tear down when done:\nk3d cluster delete k8s4all', 'bash', 'k3d')}
+          </div>
+          <div>
+            <strong style="font-size:0.86rem;">minikube (Local VM/Docker)</strong>
+            ${renderCodeBlock('minikube start -p k8s4all --nodes=2\n# Tear down when done:\nminikube delete -p k8s4all', 'bash', 'minikube')}
+          </div>
+        </div>
+      </section>
 
       <div class="projects-grid">
         ${cache.projects.map((p) => {

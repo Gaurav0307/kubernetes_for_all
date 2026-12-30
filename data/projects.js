@@ -78,6 +78,13 @@ kubectl rollout undo deploy/hello-web
 kubectl rollout status deploy/hello-web`,
         language: 'bash',
       },
+      {
+        title: '5. Verify & clean up on a real cluster',
+        description: 'Confirm rollout health and remove the lab namespace neatly when finished on `kind`, `k3d`, or `minikube`.',
+        code: `kubectl rollout history deploy/hello-web -n web-demo
+kubectl delete namespace web-demo`,
+        language: 'bash',
+      },
     ],
   },
   {
@@ -185,6 +192,13 @@ spec:
                   number: 80`,
         language: 'yaml',
       },
+      {
+        title: '4. Verify PVC binding & clean up',
+        description: 'Inspect bound storage, Ingress routing, and remove the `shop` namespace once you finish testing.',
+        code: `kubectl get statefulset,pvc,ingress -n shop
+kubectl delete namespace shop`,
+        language: 'bash',
+      },
     ],
   },
   {
@@ -283,11 +297,12 @@ spec:
         language: 'yaml',
       },
       {
-        title: '4. Audit RBAC before go-live',
-        description: 'Verify your app identity cannot read Secrets or delete Pods, keeping blast radius tiny.',
+        title: '4. Audit RBAC before go-live & tear down',
+        description: 'Verify your app identity cannot read Secrets or delete Pods, keeping blast radius tiny—then remove `prod` when done testing.',
         code: `kubectl auth can-i get secrets -n prod --as=system:serviceaccount:prod:payments-sa
 kubectl auth can-i delete pods -n prod --as=system:serviceaccount:prod:payments-sa
-kubectl get pdb,hpa,netpol -n prod`,
+kubectl get pdb,hpa,netpol -n prod
+kubectl delete namespace prod`,
         language: 'bash',
       },
     ],

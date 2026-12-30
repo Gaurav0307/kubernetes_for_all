@@ -3,7 +3,7 @@
 </p>
 
 <p align="center">
-  <img alt="Version 1.2.5" src="https://img.shields.io/badge/version-1.2.5-0ea5e9?style=for-the-badge">
+  <img alt="Version 1.3.1" src="https://img.shields.io/badge/version-1.3.1-0ea5e9?style=for-the-badge">
   <img alt="36 Lessons" src="https://img.shields.io/badge/lessons-36_(3_tracks)-326ce5?style=for-the-badge">
   <img alt="Zero Runtime Dependencies" src="https://img.shields.io/badge/dependencies-0_runtime-10b981?style=for-the-badge">
   <img alt="Offline First PWA" src="https://img.shields.io/badge/PWA-100%25_Offline-326ce5?style=for-the-badge">
@@ -26,7 +26,7 @@
 | **Plain-English First** | Warm everyday analogies before showing a single line of YAML | **Line-by-Line Breakdown** | Every code block explains each flag, key, and directive right underneath |
 | **100% Offline PWA** | Pre-caches static shell + all `/api/*` data — zero CDNs or external fonts | **Zero Runtime Deps** | Powered strictly by Node.js built-ins (`http`, `fs`, `path`, `zlib`, `crypto`) |
 | **Interactive Sandbox** | Simulated `kubectl` terminal, real `apply` bridge, 6 XP labs & 3 debug scenarios | **Hardened Container** | Minimal Alpine, non-root `node` user, read-only FS, `cap_drop: [ALL]` |
-| **Visual Mental Models** | 6 inline offline SVG diagrams + interactive request traffic flow visualizer | **Mobile-First & Installable** | Bottom nav + compact missing-items footer (`<1024px`) & one-click Install button |
+| **Visual Mental Models** | 10 inline offline SVG diagrams + interactive request traffic flow visualizer | **Mobile-First & Installable** | Bottom nav + compact missing-items footer (`<1024px`) & one-click Install button |
 
 ---
 
@@ -42,7 +42,7 @@ Every single one of the **36 lessons** includes:
 7. **`dosAndDonts`** — Green/red side-by-side cards (stacking cleanly on mobile).
 8. **`miniQuiz`** — Instant inline comprehension check with explanation.
 
-**6 Inline Offline SVG Diagrams** (`public/js/diagrams.js`): `cluster-architecture`, `pod-lifecycle-and-restarts`, `deployments-and-rollouts`, `services-and-dns`, `graceful-shutdown-prestop`, and `network-policies` (rendered on a crisp dark-blueprint surface in both light and dark modes).
+**10 Inline Offline SVG Diagrams** (`public/js/diagrams.js`): `cluster-architecture`, `pod-lifecycle-and-restarts`, `deployments-and-rollouts`, `services-and-dns`, `graceful-shutdown-prestop`, `network-policies`, `persistent-storage`, `rbac-and-serviceaccounts`, `gateway-api-basics`, and `autoscaling-hpa` (rendered on a crisp dark-blueprint surface in both light and dark modes).
 
 **Certification Domain Prep (`CKA` / `CKAD` / `CKS`)**: Every lesson, cheat sheet command, and quiz question is tagged by exam domain. Filter directly on `/learn?cert=CKA|CKAD|CKS`, `/cheatsheet`, or launch domain-specific mock exams on `/quiz`.
 
@@ -120,14 +120,14 @@ Every single one of the **36 lessons** includes:
 
 | Route | Tool | What You Can Do |
 | :--- | :--- | :--- |
-| `/sandbox` | **`kubectl` Sandbox** | Execute commands, `Tab` autocomplete, `↑`/`↓` history, `&&` chaining, 6 XP labs, 3 debug scenarios, Live State Inspector |
+| `/sandbox` | **`kubectl` Sandbox** | Execute commands, `Tab` autocomplete, `↑`/`↓` history, `&&` chaining, **8 XP labs** (incl. `jsonpath` & `custom-columns`), **6 CKA/CKAD/CKS debug scenarios**, Live State Inspector |
 | `/builder?tab=generator` | **YAML Generator** | 4 presets, custom name/port/replicas, hardening toggles, live readiness score, Apply in Sandbox, Copy Heredoc, Download & Share |
 | `/builder?tab=linter` | **YAML Linter** | IDE line-number gutter, click-finding-to-jump, severity badges, score, Apply in Sandbox & `Ctrl+Enter` |
 | `/builder?tab=challenges` | **Fix the YAML** | 6 broken-YAML debugging puzzles with instant verification, hints & XP rewards |
 | `/builder?tab=calc` | **QoS & HPA Sim** | Live sliders for QoS class (`Guaranteed`/`Burstable`/`BestEffort`), node packing & HPA scaling |
 | `/builder?tab=visualizer` | **Traffic Visualizer** | Click through Client → Ingress → Service → Endpoints → Pod with live headers & failure points |
 | `/builder?tab=composer` | **Command Composer** | Visual form generating copy-ready `kubectl` commands with one-click **Run in Sandbox** |
-| `/projects` | **Capstone Projects** | 3 end-to-end builds (Beginner → Intermediate → Production VPS) with Copy Heredoc & XP |
+| `/projects` | **Capstone Projects** | 3 end-to-end builds + **`kind`/`k3d`/`minikube` real-cluster setup bridge**, teardown steps, Copy Heredoc & XP |
 | `/glossary` | **Plain-English Glossary** | 66 searchable, printable terms with everyday analogies |
 | `/cheatsheet` | **Cheat Sheet** | 78 categorized commands with `CKA`/`CKAD`/`CKS` badges, fast in-place filtering & print PDF |
 | `/quiz` | **Smart Quizzes** | 48 questions, 5-Min Review, `CKA`/`CKAD`/`CKS` domain exams, Review Missed & 15-Q Mock Exam |
@@ -218,7 +218,7 @@ flowchart LR
 
 - **HTTP Security Headers**: Strict `Content-Security-Policy` (`script-src 'self'` with zero inline scripts via `theme-init.js`), `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`, `Referrer-Policy: strict-origin-when-cross-origin`, `Permissions-Policy`, and `Cross-Origin-Opener-Policy: same-origin`.
 - **Path-Traversal Protection**: Raw `req.url` checked before `new URL()` normalization — blocks `..`, `%2e%2e`, backslashes, and null bytes with `403 Forbidden`.
-- **Compression & Caching**: **Brotli (`br`)** with **gzip** fallback, ETags (`304 Not Modified`), `immutable` caching for versioned `?v=1.2.5` assets, `no-cache` + `Service-Worker-Allowed: /` for `sw.js`, and unified version sync across `package.json`, `server.js`, `sw.js`, and `index.html`.
+- **Compression & Caching**: **Brotli (`br`)** with **gzip** fallback, ETags (`304 Not Modified`), `immutable` caching for versioned `?v=1.3.1` assets, `no-cache` + `Service-Worker-Allowed: /` for `sw.js`, and unified version sync across `package.json`, `server.js`, `sw.js`, and `index.html`.
 - **Hardened Docker & Compose**: Minimal `node:22-alpine`, non-root `node` user, shell-form `HEALTHCHECK`, exec-form `CMD`, `init: true`, `read_only: true`, `tmpfs: [/tmp]`, `cap_drop: [ALL]`, `no-new-privileges:true`, log rotation (`10m × 3`), memory limit (`256M`), and CPU limit (`0.50`).
 - **CI Pipeline** (`.github/workflows/ci.yml`): Runs `npm run check`, `npm test`, verifies all generated PWA PNG icons, validates `docker compose config --quiet`, and builds the hardened Docker image.
 
@@ -340,7 +340,7 @@ Released under the **MIT License**.
   <img alt="Built Offline First" src="https://img.shields.io/badge/Offline--First-100%25-10b981?style=flat-square">
   <img alt="Zero External Deps" src="https://img.shields.io/badge/External_Deps-0-326ce5?style=flat-square">
   <img alt="CKA CKAD CKS" src="https://img.shields.io/badge/Exam_Prep-CKA_%7C_CKAD_%7C_CKS-8b5cf6?style=flat-square">
-  <img alt="Version 1.2.5" src="https://img.shields.io/badge/Version-v1.2.5-0ea5e9?style=flat-square">
+  <img alt="Version 1.3.1" src="https://img.shields.io/badge/Version-v1.3.1-0ea5e9?style=flat-square">
 </p>
 
 <p>

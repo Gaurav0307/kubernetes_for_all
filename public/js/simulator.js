@@ -46,6 +46,11 @@
     'kubectl auth can-i get secrets',
     'kubectl auth can-i delete pods',
     'kubectl explain deployment.spec.strategy',
+    'kubectl get netpol',
+    'kubectl delete netpol deny-egress',
+    'kubectl taint nodes worker-2 gpu=true:NoSchedule-',
+    'kubectl get pods -o jsonpath="{.items[*].status.podIP}"',
+    'kubectl get pods -o custom-columns=NAME:.metadata.name,IP:.status.podIP,NODE:.spec.nodeName',
     'helm list',
   ];
 
@@ -101,6 +106,22 @@
       hint: 'Try `kubectl set image deploy/web-app nginx=nginx:1.27.3-alpine && kubectl rollout undo deploy/web-app`.',
       check: (sim) => sim.history.some((c) => /rollout\s+(undo|history)/.test(c)),
     },
+    {
+      id: 'lab-7',
+      title: 'JSONPath Pod IP Drill (CKA)',
+      xp: 120,
+      prompt: 'Print all Pod IPs using `-o jsonpath`.',
+      hint: 'Run `kubectl get pods -o jsonpath="{.items[*].status.podIP}"`.',
+      check: (sim) => sim.history.some((c) => /kubectl\s+get\s+pods?.*-o\s*jsonpath/i.test(c)),
+    },
+    {
+      id: 'lab-8',
+      title: 'Custom Columns Table Drill (CKAD)',
+      xp: 120,
+      prompt: 'Format Pod name, IP, and node using `-o custom-columns=...`.',
+      hint: 'Run `kubectl get pods -o custom-columns=NAME:.metadata.name,IP:.status.podIP,NODE:.spec.nodeName`.',
+      check: (sim) => sim.history.some((c) => /kubectl\s+get\s+pods?.*-o\s*custom-columns=/i.test(c)),
+    },
   ];
 
   const DEBUG_SCENARIOS = [
@@ -113,6 +134,7 @@
       goal: 'Inspect endpoints with `kubectl get endpoints` and fix the Service selector using `kubectl patch svc orders-svc` or `kubectl expose deploy/orders --port=80`.',
       hint: 'Run `kubectl get endpoints`, then `kubectl describe svc orders-svc`. Fix it with `kubectl patch svc orders-svc --selector=app=orders`.',
       setup(sim) {
+        sim.loadedDebugIds = Array.from(new Set([...(sim.loadedDebugIds || []), 'dbg-selector']));
         if (!sim.deployments.some((d) => d.name === 'orders')) {
           sim.deployments.push({
             name: 'orders', namespace: 'default', image: 'ghcr.io/demo/orders:1.2.0',
@@ -141,6 +163,7 @@
       goal: 'Read its crashed logs with `kubectl logs billing-api --previous`, then roll back using `kubectl rollout undo deploy/billing-api`.',
       hint: 'Run `kubectl logs billing-api --previous` to spot the missing config, then run `kubectl rollout undo deploy/billing-api`.',
       setup(sim) {
+        sim.loadedDebugIds = Array.from(new Set([...(sim.loadedDebugIds || []), 'dbg-crashloop']));
         sim.deployments = sim.deployments.filter((d) => d.name !== 'billing-api');
         const dep = {
           name: 'billing-api', namespace: 'default', image: 'ghcr.io/demo/billing:2.0.0-bad',
@@ -171,6 +194,7 @@
       goal: 'Inspect the error via `kubectl describe pod frontend-bad`, then fix the image tag using `kubectl set image deploy/frontend web=nginx:1.27-alpine`.',
       hint: 'Run `kubectl set image deploy/frontend web=nginx:1.27-alpine`.',
       setup(sim) {
+        sim.loadedDebugIds = Array.from(new Set([...(sim.loadedDebugIds || []), 'dbg-imagepull']));
         sim.deployments = sim.deployments.filter((d) => d.name !== 'frontend');
         sim.deployments.push({
           name: 'frontend', namespace: 'default', image: 'nginx:1.27-typpo',
@@ -188,6 +212,78 @@
       check(sim) {
         const dep = sim.deployments.find((d) => d.name === 'frontend');
         return Boolean(dep && !dep.image.includes('typpo') && dep.ready >= 1);
+      },
+    },
+    {
+      id: 'dbg-pending-taint',
+      title: 'Pending Pod Blocked by Node Taint',
+      difficulty: 'CKA',
+      xp: 160,
+      symptom: '`ml-worker` sits in `Pending` because `worker-2` has taint `gpu=true:NoSchedule`.',
+      goal: 'Inspect `kubectl describe node worker-2` and remove the taint using `kubectl taint nodes worker-2 gpu=true:NoSchedule-`.',
+      hint: 'Notice the trailing minus sign `-`! Run `kubectl taint nodes worker-2 gpu=true:NoSchedule-`.',
+      setup(sim) {
+        sim.loadedDebugIds = Array.from(new Set([...(sim.loadedDebugIds || []), 'dbg-pending-taint']));
+        const n = sim.nodes.find((x) => x.name === 'worker-2');
+        if (n) n.taints = ['gpu=true:NoSchedule'];
+        sim.pods = sim.pods.filter((p) => p.name !== 'ml-worker');
+        sim.pods.push({
+          name: 'ml-worker', namespace: 'default', ready: '0/1', status: 'Pending',
+          restarts: 0, age: '2m', ip: '<none>', node: '<none>', labels: { app: 'ml-worker' },
+          image: 'python:3.12-slim', logs: ['0/3 nodes available: 1 node(s) had untolerated taint {gpu: true}'],
+        });
+        sim.events.unshift({ time: '1m', type: 'Warning', object: 'pod/ml-worker', reason: 'FailedScheduling', msg: 'Untolerated taint gpu=true:NoSchedule on worker-2' });
+      },
+      check(sim) {
+        const n = sim.nodes.find((x) => x.name === 'worker-2');
+        return Boolean(n && (!n.taints || n.taints.length === 0));
+      },
+    },
+    {
+      id: 'dbg-targetport',
+      title: 'Wrong Service targetPort (502)',
+      difficulty: 'CKAD',
+      xp: 150,
+      symptom: '`checkout-svc` points to `targetPort: 80`, while `checkout` container listens on `8080`.',
+      goal: 'Run `kubectl describe svc checkout-svc`, then fix it with `kubectl expose deploy/checkout --port=80 --target-port=8080 --name=checkout-svc`.',
+      hint: 'Run `kubectl expose deploy/checkout --port=80 --target-port=8080 --name=checkout-svc`.',
+      setup(sim) {
+        sim.loadedDebugIds = Array.from(new Set([...(sim.loadedDebugIds || []), 'dbg-targetport']));
+        if (!sim.deployments.some((d) => d.name === 'checkout')) {
+          sim.deployments.push({
+            name: 'checkout', namespace: 'default', image: 'node:22-alpine',
+            replicas: 2, ready: 2, labels: { app: 'checkout' }, revisions: ['node:22-alpine'],
+          });
+          syncPodsForDeployment(sim, sim.deployments[sim.deployments.length - 1]);
+        }
+        sim.services = sim.services.filter((s) => s.name !== 'checkout-svc');
+        sim.services.push({
+          name: 'checkout-svc', namespace: 'default', type: 'ClusterIP',
+          clusterIP: '10.96.77.12', port: 80, targetPort: 80, selector: { app: 'checkout' },
+        });
+        sim.events.unshift({ time: '1m', type: 'Warning', object: 'svc/checkout-svc', reason: 'PortMismatch', msg: 'Container listens on 8080, Service forwards to 80' });
+      },
+      check(sim) {
+        const svc = sim.services.find((s) => s.name === 'checkout-svc');
+        return Boolean(svc && Number(svc.targetPort) === 8080);
+      },
+    },
+    {
+      id: 'dbg-netpol-dns',
+      title: 'Blocked CoreDNS Egress Policy',
+      difficulty: 'CKS',
+      xp: 160,
+      symptom: 'Pods fail to resolve `http://api-svc` after someone applied `deny-egress` blocking UDP port `53`.',
+      goal: 'List policies with `kubectl get netpol`, then remove the blocking policy using `kubectl delete netpol deny-egress`.',
+      hint: 'Run `kubectl get netpol` followed by `kubectl delete netpol deny-egress`.',
+      setup(sim) {
+        sim.loadedDebugIds = Array.from(new Set([...(sim.loadedDebugIds || []), 'dbg-netpol-dns']));
+        sim.networkpolicies = (sim.networkpolicies || []).filter((np) => np.name !== 'deny-egress');
+        sim.networkpolicies.push({ name: 'deny-egress', namespace: 'default', podSelector: '{}', policyTypes: 'Egress (blocks :53)' });
+        sim.events.unshift({ time: '1m', type: 'Warning', object: 'netpol/deny-egress', reason: 'DNSBlocked', msg: 'Default-deny egress blocking CoreDNS UDP/53' });
+      },
+      check(sim) {
+        return !(sim.networkpolicies || []).some((np) => np.name === 'deny-egress');
       },
     },
   ];
@@ -232,6 +328,7 @@
       ingresses: [
         { name: 'app-ingress', namespace: 'default', host: 'demo.k8s.local', path: '/', service: 'web-svc:80' },
       ],
+      networkpolicies: [],
       events: [
         { time: '12m', type: 'Normal', object: 'deploy/web-app', reason: 'ScalingReplicaSet', msg: 'Scaled up replica set web-app to 2' },
         { time: '11m', type: 'Normal', object: 'pod/web-app-7d9f', reason: 'Started', msg: 'Started container nginx' },
@@ -239,6 +336,7 @@
       ],
       history: [],
       activeDebugId: null,
+      loadedDebugIds: [],
     };
   }
 
@@ -340,7 +438,7 @@
       return {
         output: [
           'Available simulator commands (chain with &&):',
-          '  kubectl get nodes|ns|pods|deploy|svc|endpoints|cm|secrets|ingress|events|all [-A] [-o wide]',
+          '  kubectl get nodes|ns|pods|deploy|svc|endpoints|cm|secrets|ingress|netpol|events|all [-A] [-o wide|jsonpath=...|custom-columns=...]',
           '  kubectl describe pod|svc|node <name>',
           '  kubectl logs <pod> [--previous]',
           '  kubectl create namespace <ns>',
@@ -348,9 +446,10 @@
           '  kubectl scale deploy/<name> --replicas=<N>',
           '  kubectl set image deploy/<name> <container>=<img>',
           '  kubectl rollout status|history|undo|restart deploy/<name>',
-          '  kubectl expose deploy/<name> --port=<p> [--target-port=<tp>]',
+          '  kubectl expose deploy/<name> --port=<p> [--target-port=<tp>] [--name=<svc>]',
           '  kubectl patch svc <name> --selector=key=value',
-          '  kubectl delete pod|deploy|svc|ns <name>',
+          '  kubectl taint nodes <node> key=value:NoSchedule[-]',
+          '  kubectl delete pod|deploy|svc|netpol|ns <name>',
           '  kubectl config get-contexts | current-context | set-context --current --namespace=<ns>',
           '  kubectl auth can-i <verb> <resource>',
           '  kubectl top nodes|pods  |  kubectl cluster-info  |  kubectl version --client',
@@ -463,6 +562,31 @@
       }
       if (res === 'pod' || res === 'pods' || res === 'po') {
         const list = sim.pods.filter((p) => allNs || p.namespace === targetNs);
+        const outFlag = getFlag(tokens, '-o') || '';
+        if (outFlag.startsWith('jsonpath=')) {
+          const expr = outFlag.slice('jsonpath='.length).replace(/^["']|["']$/g, '');
+          if (/podIP/i.test(expr)) return { output: list.map((p) => p.ip).join(' '), type: 'ok' };
+          if (/nodeName/i.test(expr)) return { output: list.map((p) => p.node).join(' '), type: 'ok' };
+          if (/\.phase/i.test(expr)) return { output: list.map((p) => p.status).join(' '), type: 'ok' };
+          return { output: list.map((p) => p.name).join(' '), type: 'ok' };
+        }
+        if (outFlag.startsWith('custom-columns=')) {
+          const spec = outFlag.slice('custom-columns='.length).replace(/^["']|["']$/g, '');
+          const colsDef = spec.split(',').map((pair) => {
+            const [head, field = ''] = pair.split(':');
+            return { head: head || 'FIELD', field };
+          });
+          const headers = colsDef.map((c) => c.head);
+          const rows = list.map((p) => colsDef.map((c) => {
+            if (/podIP/i.test(c.field)) return p.ip;
+            if (/nodeName/i.test(c.field)) return p.node;
+            if (/phase/i.test(c.field)) return p.status;
+            if (/namespace/i.test(c.field)) return p.namespace;
+            if (/image/i.test(c.field)) return p.image;
+            return p.name;
+          }));
+          return { output: formatTable(headers, rows), type: 'ok' };
+        }
         const cols = allNs
           ? ['NAMESPACE', 'NAME', 'READY', 'STATUS', 'RESTARTS', 'AGE', ...(wide ? ['IP', 'NODE'] : [])]
           : ['NAME', 'READY', 'STATUS', 'RESTARTS', 'AGE', ...(wide ? ['IP', 'NODE'] : [])];
@@ -518,6 +642,10 @@
       if (res === 'ingress' || res === 'ing') {
         const list = sim.ingresses.filter((i) => allNs || i.namespace === targetNs);
         return { output: formatTable(['NAME', 'CLASS', 'HOSTS', 'BACKEND'], list.map((i) => [i.name, 'nginx', i.host, `${i.path} -> ${i.service}`])), type: 'ok' };
+      }
+      if (res === 'netpol' || res === 'networkpolicy' || res === 'networkpolicies') {
+        const list = (sim.networkpolicies || []).filter((np) => allNs || np.namespace === targetNs);
+        return { output: formatTable(['NAME', 'POD-SELECTOR', 'POLICY-TYPES'], list.map((np) => [np.name, np.podSelector, np.policyTypes])), type: 'ok' };
       }
       if (res === 'events' || res === 'ev') {
         return { output: formatTable(['LAST SEEN', 'TYPE', 'REASON', 'OBJECT', 'MESSAGE'], sim.events.map((e) => [e.time, e.type, e.reason, e.object, e.msg])), type: 'ok' };
@@ -642,6 +770,30 @@
       return { output: `service/${name} patched`, type: 'success' };
     }
 
+    if (sub === 'taint' && (tokens[2] === 'node' || tokens[2] === 'nodes')) {
+      const nodeName = tokens[3];
+      const expr = tokens[4] || '';
+      const node = sim.nodes.find((n) => n.name === nodeName);
+      if (!node || !expr) return { output: 'Usage: kubectl taint nodes <node> key=value:NoSchedule[-]', type: 'warn' };
+      node.taints = node.taints || [];
+      if (expr.endsWith('-')) {
+        const base = expr.slice(0, -1);
+        node.taints = node.taints.filter((t) => t !== base && !t.startsWith(base.split('=')[0] + '='));
+        // Reschedule any pending Pods blocked by taint
+        sim.pods.forEach((p) => {
+          if (p.status === 'Pending' && p.name === 'ml-worker') {
+            p.status = 'Running';
+            p.ready = '1/1';
+            p.node = node.name;
+            p.ip = '10.244.2.77';
+          }
+        });
+        return { output: `node/${nodeName} untainted`, type: 'success' };
+      }
+      if (!node.taints.includes(expr)) node.taints.push(expr);
+      return { output: `node/${nodeName} tainted`, type: 'success' };
+    }
+
     if (sub === 'describe') {
       const kind = (tokens[2] || '').toLowerCase();
       const name = tokens[3] || '';
@@ -665,7 +817,8 @@
       if (kind === 'node') {
         const node = sim.nodes.find((n) => n.name === name);
         if (!node) return { output: `Error from server (NotFound): nodes "${name}" not found`, type: 'error' };
-        return { output: `Name: ${node.name}\nRoles: ${node.roles}\nStatus: ${node.status}\nInternalIP: ${node.ip}\nKubelet: ${node.version}\nCPU Usage: ${node.cpu}  Memory Usage: ${node.mem}`, type: 'ok' };
+        const taintStr = node.taints && node.taints.length ? node.taints.join(', ') : '<none>';
+        return { output: `Name: ${node.name}\nRoles: ${node.roles}\nStatus: ${node.status}\nInternalIP: ${node.ip}\nKubelet: ${node.version}\nTaints: ${taintStr}\nCPU Usage: ${node.cpu}  Memory Usage: ${node.mem}`, type: 'ok' };
       }
       return { output: 'Usage: kubectl describe pod|svc|node <name>', type: 'warn' };
     }
@@ -705,7 +858,11 @@
         sim.namespaces = sim.namespaces.filter((n) => n !== name);
         return { output: `namespace "${name}" deleted`, type: 'success' };
       }
-      return { output: 'Usage: kubectl delete pod|deploy|svc|ns <name>', type: 'warn' };
+      if ((kind === 'netpol' || kind === 'networkpolicy') && name) {
+        sim.networkpolicies = (sim.networkpolicies || []).filter((np) => !(np.name === name && np.namespace === targetNs));
+        return { output: `networkpolicy.networking.k8s.io "${name}" deleted`, type: 'success' };
+      }
+      return { output: 'Usage: kubectl delete pod|deploy|svc|netpol|ns <name>', type: 'warn' };
     }
 
     if (sub === 'apply') {
@@ -730,8 +887,10 @@
     }
 
     const newlyCompletedDebug = [];
+    const loadedSet = new Set(sim.loadedDebugIds || []);
+    if (sim.activeDebugId) loadedSet.add(sim.activeDebugId);
     for (const dbg of DEBUG_SCENARIOS) {
-      if (dbg.check(sim)) newlyCompletedDebug.push(dbg);
+      if (loadedSet.has(dbg.id) && dbg.check(sim)) newlyCompletedDebug.push(dbg);
     }
 
     saveSimState(sim);
